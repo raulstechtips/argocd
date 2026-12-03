@@ -104,12 +104,6 @@ argo-cd:
         cpu: 500m
         memory: 1Gi
     # Source: overlays/repo-server-tools.yaml.
-    envFrom:
-      - secretRef:
-          name: argocd-app-env
-      - secretRef:
-          name: argocd-harbor-secrets
-    # Source: overlays/repo-server-tools.yaml.
     env:
       - name: ARGOCD_CMP_SERVER
         value: "1"
@@ -286,12 +280,3 @@ ingressRoute:
       namespace: default
   # Required when enabled: name of the existing TLS Secret.
   tlsSecretName: ""
-
-# envsubst CMP plugin resources (ConfigMap, RBAC, InfisicalSecrets). Off by default.
-envsubst:
-  enabled: false
-  infisical:
-    # Required when envsubst.enabled=true.
-    hostAPI: ""
-    projectSlug: ""
-    envSlug: ""

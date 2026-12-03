@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Remove the envsubst CMP plugin: its templates, values, schema, tests and the repo-server `envFrom` Secrets it needed. Without the plugin Secrets, the repo-server could not start ([DEVSECOPS-223](https://raulstechtips.atlassian.net/browse/DEVSECOPS-223)).
+- Publish the chart to GHCR instead of Harbor ([DEVSECOPS-223](https://raulstechtips.atlassian.net/browse/DEVSECOPS-223)).
+
 ### Fixed
 
 ## [0.1.0] - 2026-11-08

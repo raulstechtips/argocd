@@ -1,9 +1,3 @@
-envsubst:
-  enabled: true
-  infisical:
-    hostAPI: https://infisical.example.test/api
-    projectSlug: fake
-    envSlug: dev
 infisical:
   projectSlug: fake
 externalRegistrySecrets:
