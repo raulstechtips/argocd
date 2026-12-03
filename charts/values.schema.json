@@ -59,22 +59,6 @@
         },
         "tlsSecretName": { "type": "string" }
       }
-    },
-    "envsubst": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "enabled": { "type": "boolean", "default": false },
-        "infisical": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "hostAPI": { "type": "string" },
-            "projectSlug": { "type": "string" },
-            "envSlug": { "type": "string" }
-          }
-        }
-      }
     }
   }
 }

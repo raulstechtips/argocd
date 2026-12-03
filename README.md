@@ -5,7 +5,7 @@ This repository contains the Helm chart that installs Argo CD in the cluster.
 ## 1. Purpose
 
 The chart wraps the upstream `argo-cd` Helm chart as a dependency.
-The chart also adds our own resources: the envsubst CMP plugin, the registry secrets from Infisical, and a Traefik IngressRoute.
+The chart also adds our own resources: the registry secrets from Infisical and a Traefik IngressRoute.
 Each push to a valid branch publishes a chart version to GHCR.
 Argo CD then installs the chart from this OCI address:
 
@@ -19,7 +19,6 @@ oci://ghcr.io/raulstechtips/charts/argocd
 | --- | --- |
 | `charts/` | The Helm chart. `Chart.yaml`, `Chart.lock`, `values.yaml` and `values.schema.json`. |
 | `charts/templates/` | Our own templates: `external-registry-secrets.yaml` and `ingressroute.yaml`. |
-| `charts/templates/envsubst/` | The envsubst CMP plugin resources. This directory is temporary. Section 11 tells you how to remove it. |
 | `charts/tests/` | The helm-unittest test files (`*_test.yaml`). |
 | `charts/ci/` | Values files for CI. `all-on-values.yaml` turns on all features with fake values. |
 | `.github/workflows/` | `main.yaml` is the pipeline. It calls `test.yaml`, then `scan.yaml`, then `release.yaml` (version and publish). `retention.yaml` deletes old branch versions each night. |
@@ -34,7 +33,6 @@ The values file has two parts.
 
 | Key | Default | What it makes | Required values when on |
 | --- | --- | --- | --- |
-| `envsubst.enabled` | `false` | The CMP plugin ConfigMap, its RBAC and its InfisicalSecrets. | `envsubst.infisical.hostAPI`, `envsubst.infisical.projectSlug`, `envsubst.infisical.envSlug` |
 | `infisical` | `projectSlug: ""` | The Infisical connection for `externalRegistrySecrets`. | `infisical.projectSlug` |
 | `externalRegistrySecrets` | `[]` | One InfisicalStaticSecret for each list entry. | `name`, `environmentSlug`, `secretPath`, `url`, `usernameKey`, `passwordKey` |
 | `ingressRoute.enabled` | `false` | One Traefik IngressRoute for `argocd-server`. | `ingressRoute.host`, `ingressRoute.tlsSecretName` |
@@ -45,13 +43,6 @@ Example values file. All values are examples:
 argo-cd:
   server:
     replicas: 2
-
-envsubst:
-  enabled: true
-  infisical:
-    hostAPI: https://infisical.example.test/api
-    projectSlug: example
-    envSlug: dev
 
 infisical:
   projectSlug: example
@@ -373,28 +364,3 @@ Do these steps one time, after the first push creates the package.
 9. Select **Private** or **Public**, as necessary.
 
 Expected result: the package page shows this repository under **Manage Actions access** with the role **Admin**.
-
-## 11. Remove the envsubst plugin
-
-The envsubst plugin is temporary. Do these steps in this sequence.
-
-### Step 1: cluster-config repository
-
-1. Open `apps/dev/argocd.yaml`.
-2. Delete the line `envsubst.enabled: true`.
-3. Delete the sidecar block.
-4. Open a pull request.
-5. Merge the pull request.
-6. Make sure that Argo CD syncs the `argocd` Application without errors.
-
-Rollback: revert that pull request.
-
-### Step 2: this repository
-
-1. Delete the directory `charts/templates/envsubst/`.
-2. Delete the `envsubst` block from `charts/values.yaml`, `charts/values.schema.json` and `charts/ci/all-on-values.yaml`.
-3. Delete `charts/tests/envsubst_test.yaml`.
-4. Increase `version` in `charts/Chart.yaml` (see section 6).
-5. Run the local tests (see section 8).
-6. Push the branch.
-7. Merge the pull request. The workflow releases a new chart version.
