@@ -9,7 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `activeProfile` (default `prod`, `global.activeProfile` wins). With `prod`, NetworkPolicies deny all traffic in the namespace except DNS egress, then allow only what each component needs: Traefik to the server on 8080, Argo CD components to the repo-server, the server, repo-server and application controller to Redis HAProxy, the API server for the server and the controllers, and public internet addresses for the repo-server and the applicationset controller ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+
 ### Changed
+
+- Turn off the upstream `argo-cd` and `redis-ha` NetworkPolicies and remove the two custom policies from `extraObjects`. They allowed all ingress to the server, ingress from all namespaces to the metrics and webhook ports, and all egress ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
+- Turn off Dex. No login connector uses it ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 
 - Remove the envsubst CMP plugin: its templates, values, schema, tests and the repo-server `envFrom` Secrets it needed. Without the plugin Secrets, the repo-server could not start ([DEVSECOPS-223](https://raulstechtips.atlassian.net/browse/DEVSECOPS-223)).
 - Publish the chart to GHCR instead of Harbor ([DEVSECOPS-223](https://raulstechtips.atlassian.net/browse/DEVSECOPS-223)).

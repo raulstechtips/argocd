@@ -18,7 +18,7 @@ oci://ghcr.io/raulstechtips/charts/argocd
 | Path | Contents |
 | --- | --- |
 | `charts/` | The Helm chart. `Chart.yaml`, `Chart.lock`, `values.yaml` and `values.schema.json`. |
-| `charts/templates/` | Our own templates: `external-registry-secrets.yaml` and `ingressroute.yaml`. |
+| `charts/templates/` | Our own templates: `external-registry-secrets.yaml`, `ingressroute.yaml` and `networkpolicy.yaml`. |
 | `charts/tests/` | The helm-unittest test files (`*_test.yaml`). |
 | `charts/ci/` | Values files for CI. `all-on-values.yaml` turns on all features with fake values. |
 | `.github/workflows/` | `main.yaml` is the pipeline. It calls `test.yaml`, then `scan.yaml`, then `release.yaml` (version and publish). `retention.yaml` deletes old branch versions each night. |
@@ -29,13 +29,31 @@ oci://ghcr.io/raulstechtips/charts/argocd
 The values file has two parts.
 
 1. Upstream values go under the `argo-cd:` key. The upstream chart reads them. Refer to the upstream `argo-cd` chart for the available keys.
-2. Our own resources are top-level keys. Each resource has an `enabled` switch or an empty list. All are off by default.
+2. Our own resources are top-level keys. Each resource has an `enabled` switch or an empty list. All are off by default, except the NetworkPolicies of the `prod` profile.
 
 | Key | Default | What it makes | Required values when on |
 | --- | --- | --- | --- |
 | `infisical` | `projectSlug: ""` | The Infisical connection for `externalRegistrySecrets`. | `infisical.projectSlug` |
 | `externalRegistrySecrets` | `[]` | One InfisicalStaticSecret for each list entry. | `name`, `environmentSlug`, `secretPath`, `url`, `usernameKey`, `passwordKey` |
 | `ingressRoute.enabled` | `false` | One Traefik IngressRoute for `argocd-server`. | `ingressRoute.host`, `ingressRoute.tlsSecretName` |
+| `activeProfile` | `prod` | `prod` renders the NetworkPolicies below. `dev` renders none. `global.activeProfile` wins. | None |
+| `networkPolicy.apiServer` | `port: 6443`, `cidrs: []` | API server egress for the server and the controllers. `global.apiServerCidrs` wins over `cidrs`. Both empty: any address on the port. | Set `global.apiServerCidrs` to the control-plane subnet. |
+| `networkPolicy.traefik.*` | `traefik`, `app.kubernetes.io/name: traefik` | The Traefik pods, the only ingress source of `argocd-server` (8080). | None |
+| `networkPolicy.publicEgress.except` | RFC 1918 and link-local ranges | Ranges blocked in the public internet egress of the repo-server and the applicationset controller. | None |
+
+With the `prod` profile, every pod in the namespace gets a default deny with DNS egress. Then each component gets only the traffic it needs:
+
+| Pod | Ingress from | Egress to |
+| --- | --- | --- |
+| server | Traefik on 8080 | API server, repo-server, Redis HAProxy |
+| repo-server | server, application controller, applicationset controller, notifications controller on 8081 | Redis HAProxy, public internet |
+| application controller | none | API server, repo-server, Redis HAProxy |
+| applicationset controller | none | API server, repo-server, public internet |
+| notifications controller | none | API server, repo-server |
+| Redis HAProxy | server, repo-server, application controller on 6379 | Redis servers |
+| Redis servers | Redis servers and HAProxy on 6379 and 26379 | Redis servers |
+
+The policies keep the names of the upstream chart policies, which are off. With prune off, a sync replaces each old policy.
 
 Example values file. All values are examples:
 

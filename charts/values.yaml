@@ -7,17 +7,17 @@ argo-cd:
     # Phase B: retain the live Argo image pull policy.
     image:
       imagePullPolicy: Always
-    # Phase B: keep network isolation during the chart migration.
+    # Off: the wrapper renders its own prod-only NetworkPolicies (templates/networkpolicy.yaml).
     networkPolicy:
-      create: true
+      create: false
   # Ticket Example 1: keep CRDs and enable HA Redis.
   crds:
     keep: true
   redis-ha:
     enabled: true
-    # Phase B: HA Redis must not expose the cache to more clients than live.
+    # Off: the wrapper renders the Redis NetworkPolicies too.
     networkPolicy:
-      enabled: true
+      enabled: false
   # Ticket Example 1: application controller and API server replicas.
   controller:
     replicas: 1
@@ -43,14 +43,9 @@ argo-cd:
       enabled: true
       service:
         portName: metrics
+  # Off: no login connector uses Dex.
   dex:
-    # Phase B: match the live Dex image and retain its metrics Service port.
-    image:
-      tag: v2.41.1
-    metrics:
-      enabled: true
-      service:
-        portName: metrics
+    enabled: false
   applicationSet:
     # Phase B: no live ApplicationSet needs cluster-wide permissions.
     allowAnyNamespace: false
@@ -115,37 +110,6 @@ argo-cd:
             key: reposerver.grpc.max.size
             optional: true
   extraObjects:
-    # The redis-ha HAProxy policy appends port 26379 to client rules.
-    # Preserve the live client restriction to 6379 through an upstream value.
-    - apiVersion: networking.k8s.io/v1
-      kind: NetworkPolicy
-      metadata:
-        name: argocd-redis-ha-haproxy-network-policy
-        namespace: '{{ .Release.Namespace }}'
-      spec:
-        podSelector:
-          matchLabels:
-            release: '{{ .Release.Name }}'
-            app: redis-ha-haproxy
-        policyTypes:
-          - Ingress
-        ingress:
-          - from:
-              - podSelector:
-                  matchLabels:
-                    app.kubernetes.io/name: argocd-server
-                    app.kubernetes.io/instance: '{{ .Release.Name }}'
-              - podSelector:
-                  matchLabels:
-                    app.kubernetes.io/name: argocd-repo-server
-                    app.kubernetes.io/instance: '{{ .Release.Name }}'
-              - podSelector:
-                  matchLabels:
-                    app.kubernetes.io/name: argocd-application-controller
-                    app.kubernetes.io/instance: '{{ .Release.Name }}'
-            ports:
-              - port: 6379
-                protocol: TCP
     # Phase B: retain the empty live notifications ConfigMap without a URL.
     - apiVersion: v1
       kind: ConfigMap
@@ -168,28 +132,6 @@ argo-cd:
             port: 8082
             targetPort: metrics
             protocol: TCP
-    # The chart policy only opens the webhook when it also creates an Ingress.
-    # Retain the live webhook rule without creating an unrelated Ingress.
-    - apiVersion: networking.k8s.io/v1
-      kind: NetworkPolicy
-      metadata:
-        name: argocd-applicationset-controller-network-policy
-        namespace: '{{ .Release.Namespace }}'
-      spec:
-        podSelector:
-          matchLabels:
-            app.kubernetes.io/name: argocd-applicationset-controller
-            app.kubernetes.io/instance: '{{ .Release.Name }}'
-        policyTypes:
-          - Ingress
-        ingress:
-          - from:
-              - namespaceSelector: {}
-            ports:
-              - port: 7000
-                protocol: TCP
-              - port: 8080
-                protocol: TCP
   configs:
     # Phase B: retain the complete live known-hosts data, including its header.
     ssh:
@@ -233,8 +175,6 @@ argo-cd:
     # Remove optional chart defaults; keep helper presets for comparison.
     params:
       server.insecure: "true"
-      # Source: v3.0.0 common.DefaultDexServerAddr; omit the chart's URL scheme.
-      server.dex.server: argocd-dex-server:5556
       otlp.address: null
       controller.status.processors: null
       controller.operation.processors: null
@@ -254,6 +194,32 @@ argo-cd:
       applicationsetcontroller.namespaces: null
       application.namespaces: null
       controller.ignore.normalizer.jq.timeout: null
+
+# prod -> render the wrapper NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicy.
+# Set global.activeProfile in cluster-config: it wins over this value.
+activeProfile: prod
+
+# Used only when the active profile is prod. Every pod in the namespace gets a default deny
+# with DNS egress. Then each Argo CD component gets only the traffic it needs.
+networkPolicy:
+  # Kubernetes API server for the server and the controllers.
+  # The policy sees the API server node IPs on this port, not the kubernetes Service IP.
+  # global.apiServerCidrs, when set, wins over cidrs. Both empty -> any address on this port.
+  apiServer:
+    port: 6443
+    cidrs: []
+  traefik:
+    namespace: traefik
+    podLabels:
+      app.kubernetes.io/name: traefik
+  # Repo-server and applicationset controller: Git and Helm sources on the public internet.
+  publicEgress:
+    # Address ranges blocked inside the public internet rule (private and link-local).
+    except:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
 
 # Infisical connection used by externalRegistrySecrets.
 infisical:

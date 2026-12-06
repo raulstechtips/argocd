@@ -1,0 +1,129 @@
+suite: Argo CD NetworkPolicies (prod profile)
+templates:
+  - templates/networkpolicy.yaml
+release:
+  name: argocd
+  namespace: argocd
+tests:
+  - it: renders no NetworkPolicy for the dev profile
+    set:
+      global.activeProfile: dev
+    asserts:
+      - hasDocuments: { count: 0 }
+
+  - it: lets global.activeProfile win over activeProfile
+    set:
+      activeProfile: dev
+      global.activeProfile: prod
+    asserts:
+      - hasDocuments: { count: 8 }
+
+  - it: keeps the upstream policy names, so prune-off sync replaces the old policies
+    asserts:
+      - matchRegex:
+          path: metadata.name
+          pattern: ^argocd-(default-deny|server|repo-server|application-controller|applicationset-controller|notifications-controller|redis-ha-haproxy-network-policy|redis-ha-network-policy)$
+
+  - it: denies all traffic in the namespace except DNS egress
+    documentIndex: 0
+    asserts:
+      - equal: { path: metadata.name, value: argocd-default-deny }
+      - equal: { path: spec.podSelector, value: {} }
+      - equal: { path: spec.policyTypes, value: [Ingress, Egress] }
+      - isNull: { path: spec.ingress }
+      - equal:
+          path: spec.egress
+          value:
+            - to:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+                  podSelector: { matchLabels: { k8s-app: kube-dns } }
+              ports:
+                - { port: 53, protocol: UDP }
+                - { port: 53, protocol: TCP }
+
+  - it: lets only Traefik reach argocd-server, and the server reach the API, repo-server and Redis
+    documentIndex: 1
+    set:
+      global.apiServerCidrs: [10.10.16.0/24]
+    asserts:
+      - equal: { path: metadata.name, value: argocd-server }
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: traefik } }
+                  podSelector: { matchLabels: { app.kubernetes.io/name: traefik } }
+              ports:
+                - { port: 8080, protocol: TCP }
+      - equal:
+          path: spec.egress
+          value:
+            - to:
+                - ipBlock: { cidr: 10.10.16.0/24 }
+              ports:
+                - { port: 6443, protocol: TCP }
+            - to:
+                - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-repo-server, app.kubernetes.io/instance: argocd } }
+              ports:
+                - { port: 8081, protocol: TCP }
+            - to:
+                - podSelector: { matchLabels: { app: redis-ha-haproxy, release: argocd } }
+              ports:
+                - { port: 6379, protocol: TCP }
+
+  - it: lets only Argo CD components reach repo-server, which reaches Redis and public internet only
+    documentIndex: 2
+    asserts:
+      - equal: { path: metadata.name, value: argocd-repo-server }
+      - equal:
+          path: spec.ingress[0].from
+          value:
+            - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-server, app.kubernetes.io/instance: argocd } }
+            - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-application-controller, app.kubernetes.io/instance: argocd } }
+            - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-applicationset-controller, app.kubernetes.io/instance: argocd } }
+            - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-notifications-controller, app.kubernetes.io/instance: argocd } }
+      - equal:
+          path: spec.egress[1]
+          value:
+            to:
+              - ipBlock:
+                  cidr: 0.0.0.0/0
+                  except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+
+  - it: gives the controllers egress only, with no public internet for the application controller
+    documentIndex: 3
+    asserts:
+      - equal: { path: metadata.name, value: argocd-application-controller }
+      - equal: { path: spec.policyTypes, value: [Egress] }
+      - lengthEqual: { path: spec.egress, count: 3 }
+      - notContains:
+          path: spec.egress
+          content:
+            to:
+              - ipBlock:
+                  cidr: 0.0.0.0/0
+                  except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16]
+
+  - it: allows any address on the API port when no API server CIDR is set
+    documentIndex: 5
+    asserts:
+      - equal: { path: metadata.name, value: argocd-notifications-controller }
+      - equal:
+          path: spec.egress[0]
+          value:
+            ports:
+              - { port: 6443, protocol: TCP }
+
+  - it: lets only the server, repo-server and application controller reach Redis HAProxy
+    documentIndex: 6
+    asserts:
+      - equal: { path: metadata.name, value: argocd-redis-ha-haproxy-network-policy }
+      - equal:
+          path: spec.ingress
+          value:
+            - from:
+                - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-server, app.kubernetes.io/instance: argocd } }
+                - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-repo-server, app.kubernetes.io/instance: argocd } }
+                - podSelector: { matchLabels: { app.kubernetes.io/name: argocd-application-controller, app.kubernetes.io/instance: argocd } }
+              ports:
+                - { port: 6379, protocol: TCP }
