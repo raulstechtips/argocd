@@ -3,6 +3,47 @@
   "type": "object",
   "additionalProperties": true,
   "properties": {
+    "activeProfile": { "enum": ["prod", "dev"] },
+    "global": {
+      "type": "object",
+      "properties": {
+        "activeProfile": { "enum": ["prod", "dev"] },
+        "apiServerCidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "networkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiServer", "traefik", "publicEgress"],
+      "properties": {
+        "apiServer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["port", "cidrs"],
+          "properties": {
+            "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+            "cidrs": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "traefik": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "podLabels"],
+          "properties": {
+            "namespace": { "type": "string", "minLength": 1 },
+            "podLabels": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } }
+          }
+        },
+        "publicEgress": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["except"],
+          "properties": {
+            "except": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
     "infisical": {
       "type": "object",
       "additionalProperties": false,

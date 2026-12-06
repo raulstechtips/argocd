@@ -1,0 +1,199 @@
+{{- if eq (include "argocd-wrapper.activeProfile" .) "prod" }}
+{{- /*
+prod only: deny all traffic to and from every pod in the namespace (DNS egress stays open),
+then allow only what each Argo CD component needs. Other profiles (dev) render no NetworkPolicy.
+The component policies keep the upstream chart names: prune is off, so the same name
+replaces the old upstream policy instead of leaving it beside the new one.
+*/ -}}
+{{- $np := .Values.networkPolicy }}
+{{- $rel := .Release.Name }}
+{{- $server := dict "name" "argocd-server" "root" . }}
+{{- $repo := dict "name" "argocd-repo-server" "root" . }}
+{{- $controller := dict "name" "argocd-application-controller" "root" . }}
+{{- $appset := dict "name" "argocd-applicationset-controller" "root" . }}
+{{- $notifications := dict "name" "argocd-notifications-controller" "root" . }}
+{{- $redis := dict "app" "redis-ha" "root" . }}
+{{- $haproxy := dict "app" "redis-ha-haproxy" "root" . }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-default-deny
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-server
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.component" $server | nindent 2 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # UI and CLI come through Traefik.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ $np.traefik.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml $np.traefik.podLabels | nindent 14 }}
+      ports:
+        - { port: 8080, protocol: TCP }
+  egress:
+    {{- include "argocd-wrapper.apiServerEgress" . | nindent 4 }}
+    - to:
+        - {{- include "argocd-wrapper.component" $repo | nindent 10 }}
+      ports:
+        - { port: 8081, protocol: TCP }
+    - to:
+        - {{- include "argocd-wrapper.redis" $haproxy | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-repo-server
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.component" $repo | nindent 2 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - {{- include "argocd-wrapper.component" $server | nindent 10 }}
+        - {{- include "argocd-wrapper.component" $controller | nindent 10 }}
+        - {{- include "argocd-wrapper.component" $appset | nindent 10 }}
+        - {{- include "argocd-wrapper.component" $notifications | nindent 10 }}
+      ports:
+        - { port: 8081, protocol: TCP }
+  egress:
+    - to:
+        - {{- include "argocd-wrapper.redis" $haproxy | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+    # Git and Helm sources.
+    {{- include "argocd-wrapper.publicEgress" . | nindent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-application-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.component" $controller | nindent 2 }}
+  policyTypes:
+    - Egress
+  egress:
+    {{- include "argocd-wrapper.apiServerEgress" . | nindent 4 }}
+    - to:
+        - {{- include "argocd-wrapper.component" $repo | nindent 10 }}
+      ports:
+        - { port: 8081, protocol: TCP }
+    - to:
+        - {{- include "argocd-wrapper.redis" $haproxy | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-applicationset-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.component" $appset | nindent 2 }}
+  policyTypes:
+    - Egress
+  egress:
+    {{- include "argocd-wrapper.apiServerEgress" . | nindent 4 }}
+    - to:
+        - {{- include "argocd-wrapper.component" $repo | nindent 10 }}
+      ports:
+        - { port: 8081, protocol: TCP }
+    # Git generators.
+    {{- include "argocd-wrapper.publicEgress" . | nindent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-notifications-controller
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.component" $notifications | nindent 2 }}
+  policyTypes:
+    - Egress
+  egress:
+    {{- include "argocd-wrapper.apiServerEgress" . | nindent 4 }}
+    - to:
+        - {{- include "argocd-wrapper.component" $repo | nindent 10 }}
+      ports:
+        - { port: 8081, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-redis-ha-haproxy-network-policy
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.redis" $haproxy | nindent 2 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - {{- include "argocd-wrapper.component" $server | nindent 10 }}
+        - {{- include "argocd-wrapper.component" $repo | nindent 10 }}
+        - {{- include "argocd-wrapper.component" $controller | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+  egress:
+    - to:
+        - {{- include "argocd-wrapper.redis" $redis | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+        - { port: 26379, protocol: TCP }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $rel }}-redis-ha-network-policy
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- include "argocd-wrapper.redis" $redis | nindent 2 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - {{- include "argocd-wrapper.redis" $redis | nindent 10 }}
+        - {{- include "argocd-wrapper.redis" $haproxy | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+        - { port: 26379, protocol: TCP }
+  egress:
+    # Replication and sentinel traffic between the Redis servers.
+    - to:
+        - {{- include "argocd-wrapper.redis" $redis | nindent 10 }}
+      ports:
+        - { port: 6379, protocol: TCP }
+        - { port: 26379, protocol: TCP }
+{{- end }}
