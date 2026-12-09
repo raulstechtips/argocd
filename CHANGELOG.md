@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Rewrite the patch-number arithmetic in the GitHub Actions backup scripts so the strict Opengrep bash parser can read them. The Jenkins Opengrep scan failed with exit code 3 on these files ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
+
 ## [0.1.0] - 2026-11-08
 
 ### Added

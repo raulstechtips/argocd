@@ -18,7 +18,7 @@ if ! [[ "$CHART_VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
   echo '::error::Version in charts/Chart.yaml must be X.Y.Z.'
   exit 1
 fi
-BASE="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+BASE="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((${BASH_REMATCH[3]} + 1))"
 VERSION="${BASE}-${TYPE}-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
 
 echo "VERSION=$VERSION"
