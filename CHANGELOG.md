@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set `argo-deploy-targets` and `argo-release-targets` in `project-pipeline-config.yaml`. When `argo-deploy` is on, a `main` build updates `argo/dev/argocd.yaml` in `cluster-config`; a release opens a `cluster-config` pull request for `argo/prod/argocd.yaml`. The library no longer uses `project-name` as a default target ([DEVSECOPS-239](https://raulstechtips.atlassian.net/browse/DEVSECOPS-239)).
 - Turn off the upstream `argo-cd` and `redis-ha` NetworkPolicies and remove the two custom policies from `extraObjects`. They allowed all ingress to the server, ingress from all namespaces to the metrics and webhook ports, and all egress ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 - Turn off Dex. No login connector uses it ([DEVSECOPS-235](https://raulstechtips.atlassian.net/browse/DEVSECOPS-235)).
 

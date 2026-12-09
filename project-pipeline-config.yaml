@@ -3,6 +3,10 @@ project-config:
   project-description: "Helm chart that installs Argo CD in the cluster"
   project-namespace: argocd
   publish-targets: [ghcr]
+  argo-deploy-targets:
+    - argocd
+  argo-release-targets:
+    - argocd
   pipeline-steps:
     helm-test: true
     unit-test: false
