@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- [DEVSECOPS-254](https://raulstechtips.atlassian.net/browse/DEVSECOPS-254)
+  - Add dev overrides
+
 ### Changed
 
 - [DEVSECOPS-250](https://raulstechtips.atlassian.net/browse/DEVSECOPS-250)
