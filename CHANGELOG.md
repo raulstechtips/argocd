@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.1.0] - 2026-12-23
+
+Upgrade `argocd` from 3.0.0 to 3.1.8
+
+### Added
+
 - [DEVSECOPS-254](https://raulstechtips.atlassian.net/browse/DEVSECOPS-254)
   - Add dev overrides
 
@@ -27,8 +37,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
   - Remove `appVersion` from `charts/Chart.yaml`. The upstream chart version sets the Argo CD version.
-
-### Fixed
 
 ## [1.0.0] - 2026-12-12
 
@@ -62,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [DEVSECOPS-54](https://raulstechtips.atlassian.net/browse/DEVSECOPS-54)
   - Move Argo CD out of [cluster-config](https://github.com/raulstechtips/cluster-config) into this standalone repo, which manages the Argo CD chart.
 
-[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.1.0...HEAD
+[1.1.0]: https://github.com/raulstechtips/argocd/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/raulstechtips/argocd/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/argocd/releases/tag/0.1.0
