@@ -22,6 +22,13 @@ argo-cd:
     haproxy:
       serviceAccount:
         automountToken: false
+      # Each pod needs its own worker. With 3 workers there is no room for an extra pod,
+      # so remove an old pod before a new one starts.
+      deploymentStrategy:
+        type: RollingUpdate
+        rollingUpdate:
+          maxSurge: 0
+          maxUnavailable: 1
   # Ticket Example 1: application controller and API server replicas.
   controller:
     replicas: 1
@@ -161,7 +168,6 @@ argo-cd:
       kustomize.buildOptions: --enable-helm
       application.instanceLabelKey: null
       application.sync.impersonation.enabled: null
-      server.rbac.log.enforce.enable: null
       exec.enabled: null
       admin.enabled: null
       timeout.reconciliation: null
@@ -176,28 +182,9 @@ argo-cd:
       scopes: null
       policy.matchMode: null
     # Source: overlays/argocd-cmd-params-cm.yaml.
-    # Remove optional chart defaults; keep helper presets for comparison.
+    # Do not set a key to null here: the chart renders it as the text "<nil>".
     params:
       server.insecure: "true"
-      otlp.address: null
-      controller.status.processors: null
-      controller.operation.processors: null
-      controller.self.heal.timeout.seconds: null
-      controller.repo.server.timeout.seconds: null
-      controller.sync.timeout.seconds: null
-      server.basehref: null
-      server.rootpath: null
-      server.staticassets: null
-      server.disable.auth: null
-      server.enable.gzip: null
-      server.enable.proxy.extension: null
-      server.x.frame.options: null
-      reposerver.parallelism.limit: null
-      applicationsetcontroller.policy: null
-      applicationsetcontroller.enable.progressive.syncs: null
-      applicationsetcontroller.namespaces: null
-      application.namespaces: null
-      controller.ignore.normalizer.jq.timeout: null
 
 # prod -> render the wrapper NetworkPolicies (templates/networkpolicy.yaml). dev -> no NetworkPolicy.
 # Set global.activeProfile in cluster-config: it wins over this value.

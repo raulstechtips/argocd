@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Remove the 20 `null` overrides from `configs.cm` and `configs.params`. The new upstream chart renders them as the text `<nil>`.
+  - Set the Redis HAProxy rollout to `maxSurge: 0` and `maxUnavailable: 1`. Each pod needs its own worker, so an update could not start a new pod before it removed an old one.
+  - Upgrade the upstream `argo-cd` chart from `8.6.4` to `9.3.7`. This upgrades Argo CD from `v3.1.8` to `v3.2.6` and Redis from `7.2.11` to `8.2.2`. **Manual step on each cluster:** the `argocd-redis-ha-haproxy` Deployment has a new immutable selector. After the first sync fails, delete the Deployment with `--cascade=orphan`, sync again, then scale the old ReplicaSet down one pod at a time.
+
 ### Fixed
 
 ## [1.1.0] - 2026-12-23
