@@ -18,6 +18,10 @@ argo-cd:
     # Off: the wrapper renders the Redis NetworkPolicies too.
     networkPolicy:
       enabled: false
+    # HAProxy does not call the Kubernetes API. The upstream default mounts the token.
+    haproxy:
+      serviceAccount:
+        automountToken: false
   # Ticket Example 1: application controller and API server replicas.
   controller:
     replicas: 1
@@ -65,7 +69,7 @@ argo-cd:
       enabled: true
       service:
         portName: metrics
-    # A null URL falls back to global.domain in 8.0.1. Keep the empty live
+    # A null URL falls back to global.domain. Keep the empty live
     # ConfigMap through extraObjects instead of rendering a placeholder URL.
     argocdUrl: null
     cm:
@@ -102,7 +106,7 @@ argo-cd:
     env:
       - name: ARGOCD_CMP_SERVER
         value: "1"
-      # The upstream 8.0.1 template omits this live optional setting.
+      # The upstream template omits this live optional setting.
       - name: ARGOCD_GRPC_MAX_SIZE_MB
         valueFrom:
           configMapKeyRef:

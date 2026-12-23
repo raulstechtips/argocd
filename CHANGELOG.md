@@ -14,10 +14,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Keep the Kubernetes API token out of the Redis HAProxy pods. The new upstream chart mounts it by default.
+  - Upgrade the upstream `argo-cd` chart from `8.0.1` to `8.6.4`. This upgrades Argo CD from `v3.0.0` to `v3.1.8`, Redis from `7.2.8` to `7.2.11` and HAProxy from `3.0.7` to `3.0.8`. The Redis and HAProxy images now come from `ecr-public.aws.com`.
+
 - [DEVSECOPS-250](https://raulstechtips.atlassian.net/browse/DEVSECOPS-250)
   - Upgrade `jenkins-shared-library` from `1.1.0` to `1.2.0`.
 
 - Hotfix: Upgrade `jenkins-shared-library` from `1.0.0` to `1.1.0`.
+
+### Removed
+
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Remove `appVersion` from `charts/Chart.yaml`. The upstream chart version sets the Argo CD version.
 
 ### Fixed
 
