@@ -2,7 +2,7 @@ apiVersion: v2
 name: argocd
 description: Argo CD wrapper chart with migrated cluster configuration.
 type: application
-version: 1.3.0
+version: 1.4.0-main-48d89-19
 dependencies:
   - name: argo-cd
     version: 10.2.2
