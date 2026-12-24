@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Upgrade the upstream `argo-cd` chart from `9.3.7` to `9.5.11`. This upgrades Argo CD from `v3.2.6` to `v3.3.9` and Redis from `8.2.2` to `8.2.3`. The ApplicationSet CRD is now too large for client-side apply, so the Argo CD Application must keep `ServerSideApply=true`.
+
 ### Fixed
 
 ## [1.2.0] - 2026-12-24
