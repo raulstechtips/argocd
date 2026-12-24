@@ -113,13 +113,6 @@ argo-cd:
     env:
       - name: ARGOCD_CMP_SERVER
         value: "1"
-      # The upstream template omits this live optional setting.
-      - name: ARGOCD_GRPC_MAX_SIZE_MB
-        valueFrom:
-          configMapKeyRef:
-            name: argocd-cmd-params-cm
-            key: reposerver.grpc.max.size
-            optional: true
   extraObjects:
     # Phase B: retain the empty live notifications ConfigMap without a URL.
     - apiVersion: v1
