@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Replace the `null` overrides in `configs.cm` with empty values, and remove the `null` overrides from `configs.rbac`. Helm 4 can ignore a `null` and render the chart default. The `argocd-rbac-cm` ConfigMap now contains the chart defaults, which are the same as the Argo CD defaults.
+  - Upgrade the upstream `argo-cd` chart from `10.2.2` to `10.11.7`. This upgrades Argo CD from `v3.4.6` to `v3.5.7` and Redis from `8.2.3` to `8.6.4`. Argo CD now renders all charts with Helm `4.2.1` instead of `3.19.4`, so some Applications can become `OutOfSync` one time.
+
 ### Fixed
 
 ## [1.4.0] - 2026-12-24

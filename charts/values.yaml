@@ -157,23 +157,18 @@ argo-cd:
         vs-ssh.visualstudio.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7Hr1oTWqNqOlzGJOfGJ4NakVyIzf1rXYd4d7wo6jBlkLvCA4odBlL0mDUyZ0/QUfTTqeu+tm22gOsv+VrVTMk6vwRU75gY/y9ut5Mb3bR5BV58dKXyq9A9UeB5Cakehn5Zgm6x1mKoVyf+FFn26iYqXJRgzIZZcZ5V6hrE0Qg39kZm4az48o0AUbf6Sp4SLdvnuMa2sVNwHBboS7EJkm57XQPVU3/QpyNLHbWDdzwtrlS+ez30S3AdYhLKEOxAG8weOnyrtLJAUen9mTkol8oII1edf7mWWbWVf0nBmly21+nZcmCTISQBtdcyPaEno7fFQMDD26/s0lfKob4Kw8H
     # Source: overlays/argocd-cm.yaml and the v3.0.0 install.yaml
     # in kustomization.yaml. Remove chart defaults absent from that ConfigMap.
+    # Use an empty value, not null: Helm 4 can ignore a null and render the chart default.
     cm:
       kustomize.buildOptions: --enable-helm
-      application.instanceLabelKey: null
-      application.sync.impersonation.enabled: null
-      exec.enabled: null
-      admin.enabled: null
-      timeout.reconciliation: null
-      timeout.hard.reconciliation: null
-      statusbadge.enabled: null
+      application.instanceLabelKey: ""
+      application.sync.impersonation.enabled: ""
+      exec.enabled: ""
+      admin.enabled: ""
+      timeout.reconciliation: ""
+      timeout.hard.reconciliation: ""
+      statusbadge.enabled: ""
       # An empty value also removes the URL added by the chart helper.
       url: ""
-    # Source: v3.0.0 install.yaml in kustomization.yaml; its RBAC data is null.
-    rbac:
-      policy.default: null
-      policy.csv: null
-      scopes: null
-      policy.matchMode: null
     # Source: overlays/argocd-cmd-params-cm.yaml.
     # Do not set a key to null here: the chart renders it as the text "<nil>".
     params:
