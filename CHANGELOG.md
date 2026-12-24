@@ -11,13 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [1.2.0] - 2026-12-24
+
+Upgrade `argocd` from 3.1.8 to 3.2.6
+
+### Changed
+
 - [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
   - Remove our `ARGOCD_GRPC_MAX_SIZE_MB` variable from the repo-server. The new upstream chart sets it from the same ConfigMap key, and a duplicate stops the Argo CD comparison.
   - Remove the 20 `null` overrides from `configs.cm` and `configs.params`. The new upstream chart renders them as the text `<nil>`.
   - Set the Redis HAProxy rollout to `maxSurge: 0` and `maxUnavailable: 1`. Each pod needs its own worker, so an update could not start a new pod before it removed an old one.
   - Upgrade the upstream `argo-cd` chart from `8.6.4` to `9.3.7`. This upgrades Argo CD from `v3.1.8` to `v3.2.6` and Redis from `7.2.11` to `8.2.2`. **Manual step on each cluster:** the `argocd-redis-ha-haproxy` Deployment has a new immutable selector. After the first sync fails, delete the Deployment with `--cascade=orphan`, sync again, then scale the old ReplicaSet down one pod at a time.
-
-### Fixed
 
 ## [1.1.0] - 2026-12-23
 
@@ -76,7 +82,8 @@ Upgrade `argocd` from 3.0.0 to 3.1.8
 - [DEVSECOPS-54](https://raulstechtips.atlassian.net/browse/DEVSECOPS-54)
   - Move Argo CD out of [cluster-config](https://github.com/raulstechtips/cluster-config) into this standalone repo, which manages the Argo CD chart.
 
-[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/raulstechtips/argocd/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/raulstechtips/argocd/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/raulstechtips/argocd/compare/0.1.0...1.0.0
 [0.1.0]: https://github.com/raulstechtips/argocd/releases/tag/0.1.0
