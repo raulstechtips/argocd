@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Upgrade the upstream `argo-cd` chart from `10.11.7` to `10.20.13`. This upgrades Argo CD from `v3.5.7` to `v3.6.7` and its Helm from `4.2.1` to `4.3.3`. Applications with `ServerSideApply=true` now use Server-Side Diff. **Manual step on each cluster:** the chart no longer has the `argocd-notifications-controller` ClusterRole and ClusterRoleBinding. Automatic prune is off, so delete these two objects after the sync.
+
 ### Fixed
 
 ## [1.5.0] - 2026-12-24
