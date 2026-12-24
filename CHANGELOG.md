@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-246](https://raulstechtips.atlassian.net/browse/DEVSECOPS-246)
+  - Upgrade the upstream `argo-cd` chart from `9.5.11` to `10.2.2`. This upgrades Argo CD from `v3.3.9` to `v3.4.6` and the Redis HAProxy from `3.0.8` to `3.3.10`. An Application now shows `Missing` health only when all of its resources are missing.
+
 ### Fixed
 
 ## [1.3.0] - 2026-12-24
