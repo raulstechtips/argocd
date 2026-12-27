@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+## Removed
+
+- [DEVSECOPS-31](https://raulstechtips.atlassian.net/browse/DEVSECOPS-31)
+  - Removed github actions
+
 ## [1.6.0] - 2026-12-24
 
 Upgrade Argo CD from v3.5.7 to v3.6.7
