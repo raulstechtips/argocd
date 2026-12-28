@@ -11,11 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+### Fixed
+
+## [1.6.1] - 2026-12-28
+
+### Changed
+
 - Dependency updates
   - Upgrade the `argo-cd` chart from `10.20.13` to `10.20.14`.
   - Upgrade `jenkins-shared-library` from `1.2.0` to `1.3.0`.
-
-### Fixed
 
 ### Removed
 
@@ -128,7 +132,8 @@ Upgrade `argocd` from 3.0.0 to 3.1.8
 - [DEVSECOPS-54](https://raulstechtips.atlassian.net/browse/DEVSECOPS-54)
   - Move Argo CD out of [cluster-config](https://github.com/raulstechtips/cluster-config) into this standalone repo, which manages the Argo CD chart.
 
-[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.6.0...HEAD
+[Unreleased]: https://github.com/raulstechtips/argocd/compare/1.6.1...HEAD
+[1.6.1]: https://github.com/raulstechtips/argocd/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/raulstechtips/argocd/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/raulstechtips/argocd/compare/1.4.0...1.5.0
 [1.4.0]: https://github.com/raulstechtips/argocd/compare/1.3.0...1.4.0
