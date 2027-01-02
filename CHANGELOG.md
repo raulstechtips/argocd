@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Dependency updates
+  - Upgrade the `argo-cd` chart from `10.20.14` to `10.21.1`.
+
+- Dependency updates
   - Upgrade `jenkins-shared-library` from `1.3.0` to `2.1.1`.
 
 ### Fixed
